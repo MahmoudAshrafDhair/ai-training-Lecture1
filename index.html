@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عرض اللقاء الأول — الذكاء الاصطناعي في التعليم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14302b; --deep:#0d211d; --gold:#b08842; --gold-soft:#c9a86a;
+    --sand:#f6f1e7; --sand-2:#efe7d6; --paper:#fbf8f1; --line:#dccdb0;
+    --muted:#5f6f63; --accent:#1f5e52; --accent-soft:#e4efe9; --red:#c0392b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:'Tajawal',sans-serif;background:#0a1614;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;padding:6vh 7vw 9vh;opacity:0;transition:opacity .4s ease;background:var(--paper);overflow-y:auto}
+  .slide.active{display:flex;opacity:1}
+
+  .guidebar{position:fixed;bottom:0;left:0;right:0;height:46px;z-index:50;background:rgba(13,33,29,.94);color:var(--sand-2);display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;backdrop-filter:blur(6px);border-top:1px solid rgba(201,168,106,.3)}
+  .guidebar .phase{font-weight:700;color:var(--gold-soft);font-size:13.5px}
+  .guidebar .mid{display:flex;align-items:center;gap:14px}
+  .guidebar .time-chip{background:rgba(201,168,106,.18);border:1px solid rgba(201,168,106,.4);border-radius:20px;padding:3px 12px;color:#fff;font-weight:700}
+  .guidebar .counter{opacity:.7}
+  .guidebar .hint{opacity:.55;font-size:12px}
+  .progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-soft));z-index:51;transition:width .4s ease}
+  .nav{position:fixed;bottom:56px;z-index:50;display:flex;gap:8px;right:22px}
+  .nav button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:18px;cursor:pointer;transition:.2s;font-family:'Tajawal'}
+  .nav button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  .eyebrow{font-size:15px;color:var(--gold);font-weight:700;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:34px;height:3px;background:var(--gold)}
+  .slide h1{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.3;color:var(--ink);margin-bottom:16px}
+  .slide h2{font-size:clamp(23px,3.6vw,38px);font-weight:800;line-height:1.35;color:var(--ink);margin-bottom:18px}
+  .slide .big-sub{font-size:clamp(16px,2vw,22px);color:var(--muted);font-weight:500;max-width:85%}
+  ul.points{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:8px}
+  ul.points li{display:flex;gap:14px;font-size:clamp(16px,2.1vw,23px);color:var(--ink);font-weight:500;line-height:1.5;align-items:flex-start}
+  ul.points li .ic{flex-shrink:0;width:38px;height:38px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;margin-top:2px}
+  ul.points li b{color:var(--accent)}
+
+  .analogy{background:#fef7e8;border:2px dashed var(--gold);border-radius:16px;padding:22px 26px;margin-top:18px;max-width:90%;position:relative}
+  .analogy .tag{position:absolute;top:-13px;right:24px;background:var(--gold);color:#fff;font-size:13px;font-weight:800;padding:3px 14px;border-radius:20px}
+  .analogy p{font-size:clamp(16px,2.1vw,23px);color:var(--ink);line-height:1.6;font-weight:500}
+  .analogy b{color:#9c6f1c}
+
+  .title-slide{background:radial-gradient(circle at 85% 12%, rgba(176,136,66,.2), transparent 45%),radial-gradient(circle at 8% 92%, rgba(31,94,82,.4), transparent 42%),linear-gradient(150deg,var(--deep),var(--ink) 60%,#1a3a33);color:var(--sand);justify-content:center}
+  .title-slide::after{content:"";position:absolute;top:-80px;left:-80px;width:300px;height:300px;border:1.5px solid rgba(201,168,106,.22);border-radius:50%}
+  .title-slide .eyebrow{color:var(--gold-soft)}.title-slide .eyebrow::before{background:var(--gold-soft)}
+  .title-slide h1{color:#fff;font-size:clamp(32px,6vw,64px)}
+  .title-slide .big-sub{color:var(--sand-2);max-width:90%}
+  .crest{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--gold-soft);border:1px solid rgba(201,168,106,.4);padding:8px 18px;border-radius:40px;margin-bottom:28px;width:fit-content}
+  .crest .dot{width:8px;height:8px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px var(--gold)}
+  .title-meta{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
+  .title-meta .chip{background:rgba(246,241,231,.08);border:1px solid rgba(201,168,106,.3);border-radius:12px;padding:12px 20px}
+  .title-meta .chip .k{font-size:12px;color:var(--gold-soft)}.title-meta .chip .v{font-size:19px;font-weight:800;color:#fff}
+
+  .divider{background:linear-gradient(140deg,var(--ink),var(--accent));color:#fff;justify-content:center;align-items:flex-start}
+  .divider::after{content:"";position:absolute;right:-60px;bottom:-60px;width:260px;height:260px;border:1.5px solid rgba(201,168,106,.25);border-radius:50%}
+  .divider .num{font-size:clamp(56px,11vw,140px);font-weight:900;color:rgba(201,168,106,.35);line-height:1}
+  .divider h1{color:#fff}.divider .big-sub{color:var(--sand-2)}
+  .divider .eyebrow{color:var(--gold-soft)}.divider .eyebrow::before{background:var(--gold-soft)}
+
+  .promptbox{background:var(--deep);border:1px solid rgba(201,168,106,.4);border-radius:16px;padding:22px 28px;margin-top:14px;max-width:92%}
+  .promptbox .pl{font-size:13.5px;color:var(--gold-soft);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .promptbox .pl::before{content:"❝";font-size:22px;color:var(--gold)}
+  .promptbox p{color:#f4ede0;font-size:clamp(15px,2vw,22px);line-height:1.8}
+
+  .compare{display:flex;gap:18px;margin-top:18px;flex-wrap:wrap}
+  .compare .col{flex:1;min-width:280px;border-radius:16px;padding:22px;border:1px solid var(--line)}
+  .compare .weak{background:#fdeceb;border-color:#e8b4b0}
+  .compare .strong{background:var(--accent-soft);border-color:#9cc4b8}
+  .compare .col .h{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .compare .weak .h{color:var(--red)}.compare .strong .h{color:var(--accent)}
+  .compare .q{font-size:clamp(14px,1.7vw,18px);line-height:1.6;color:var(--ink);background:rgba(255,255,255,.6);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .compare .r{font-size:clamp(13px,1.5vw,16px);color:var(--muted);line-height:1.55}
+  .compare .r b{color:var(--ink)}
+
+  .cards{display:flex;gap:16px;margin-top:20px;flex-wrap:wrap}
+  .card{flex:1;min-width:200px;background:var(--sand);border:1px solid var(--line);border-radius:16px;padding:22px;border-top:4px solid var(--gold)}
+  .card .cnum{font-size:28px;font-weight:900;color:var(--gold);line-height:1;margin-bottom:8px}
+  .card h3{font-size:clamp(16px,1.9vw,21px);font-weight:800;color:var(--ink);margin-bottom:8px}
+  .card p{font-size:clamp(13px,1.5vw,16px);color:var(--muted);line-height:1.55}
+
+  .rule-banner{background:var(--accent-soft);border-right:6px solid var(--accent);border-radius:14px;padding:22px 28px;margin-top:18px;max-width:92%}
+  .rule-banner .lbl{font-size:14px;font-weight:800;color:var(--accent);margin-bottom:8px}
+  .rule-banner p{font-size:clamp(17px,2.2vw,26px);font-weight:700;color:var(--ink);line-height:1.5}
+
+  .formula{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+  .formula .fc{background:var(--accent);color:#fff;border-radius:12px;padding:12px 20px;font-weight:800;font-size:clamp(15px,1.8vw,20px)}
+  .formula .plus{font-size:24px;color:var(--gold);font-weight:800}
+
+  .center-wrap{justify-content:center}
+  .pill{display:inline-flex;align-items:center;gap:10px;border-radius:30px;padding:10px 22px;font-weight:700;font-size:clamp(14px,1.7vw,19px);margin-top:18px;width:fit-content}
+  .pill.warn{background:#faecd2;color:#9c6f1c}
+  .pill.ok{background:var(--accent-soft);color:var(--accent)}
+
+  @media (max-width:680px){
+    .slide{padding:7vh 6vw 14vh}
+    .guidebar{flex-wrap:wrap;height:auto;padding:8px 14px;gap:4px;font-size:11px}
+    .guidebar .hint{display:none}
+    .cards,.compare{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <section class="slide title-slide active" data-phase="افتتاح" data-time="">
+    <span class="crest"><span class="dot"></span> مديرية التربية والتعليم — خانيونس</span>
+    <div class="eyebrow">اللقاء الأول</div>
+    <h1>الذكاء الاصطناعي في التعليم<br>من الفهم إلى التطبيق</h1>
+    <p class="big-sub">رحلتنا الأولى: نفهم كيف يعمل هذا المساعد، ثم نُنتج به أشياء حقيقية من عملنا.</p>
+    <div class="title-meta">
+      <div class="chip"><div class="k">المدة</div><div class="v">٣ ساعات</div></div>
+      <div class="chip"><div class="k">الأداة</div><div class="v">ChatGPT</div></div>
+      <div class="chip"><div class="k">على</div><div class="v">هواتفكم</div></div>
+    </div>
+  </section>
+
+  <section class="slide center-wrap" data-phase="ترحيب" data-time="١٥ د">
+    <div class="eyebrow">وعد اليوم</div>
+    <h2>بنهاية هذا اللقاء، ستغادر وبيدك:</h2>
+    <div class="cards">
+      <div class="card"><div class="cnum">١</div><h3>خطة درس</h3><p>أو نشاط تعليمي متكامل جاهز.</p></div>
+      <div class="card"><div class="cnum">٢</div><h3>مراسلة أو تعميم</h3><p>خطاب رسمي بالنبرة المناسبة.</p></div>
+      <div class="card"><div class="cnum">٣</div><h3>أسئلة تقويمية</h3><p>اختبار متنوّع جاهز للطباعة.</p></div>
+    </div>
+    <div class="pill warn">★ لا نبرمج ولا نتعلّم شيئاً تقنياً — نحاور مساعداً ذكياً بالعربية</div>
+  </section>
+
+  <section class="slide divider" data-phase="الأساسيات" data-time="٢٥ د">
+    <div class="num">؟</div>
+    <div class="eyebrow"><span></span>الجزء الأول</div>
+    <h1>كيف يعمل الذكاء الاصطناعي؟</h1>
+    <p class="big-sub">قبل أن نستخدمه، لنفهم كيف «يفكّر» وكيف يصل إلى إجابته — بلغة بسيطة وأمثلة من عالمنا التربوي.</p>
+  </section>
+
+  <section class="slide" data-phase="الأساسيات — ما هو؟" data-time="٢٥ د">
+    <div class="eyebrow">أولاً: ما هو؟</div>
+    <h2>مساعد قرأ كل المكتبة</h2>
+    <ul class="points">
+      <li><span class="ic">◆</span><div>برنامج «تدرّب» على كميات هائلة من النصوص: كتب، مقالات، مواقع.</div></li>
+      <li><span class="ic">◆</span><div>فصار قادراً على أن <b>يكتب، ويلخّص، ويشرح، ويقترح</b> بناءً على ما تعلّمه.</div></li>
+    </ul>
+    <div class="analogy"><span class="tag">تشبيه تربوي</span><p>تخيّله <b>طالباً نجيباً قرأ كل كتب المكتبة المدرسية</b> — يجيبك في أي موضوع تقريباً، لكنه أحياناً يخلط أو يتحدّث بثقة عن شيء لم يفهمه جيداً.</p></div>
+  </section>
+
+  <section class="slide" data-phase="الأساسيات — كيف يفكّر؟" data-time="٢٥ د">
+    <div class="eyebrow">ثانياً: كيف «يفكّر»؟</div>
+    <h2>هو يتوقّع الكلمة التالية</h2>
+    <ul class="points">
+      <li><span class="ic">◆</span><div>لا يفهم كالبشر — بل <b>يتوقّع</b> أنسب كلمة تالية بناءً على ملايين الأمثلة التي رآها.</div></li>
+      <li><span class="ic">◆</span><div>يبني الإجابة <b>كلمة بعد كلمة</b>، كلٌّ منها أرجح ما يناسب ما قبله.</div></li>
+    </ul>
+    <div class="analogy"><span class="tag">تشبيه تربوي</span><p>مثل سؤال إكمال الفراغ: «المعلّم يشرح الدرس على ____». العقل يرجّح «السبورة». الأداة تفعل هذا <b>بسرعة هائلة ولكل جملة</b> — تكمل الأرجح، لا الأصحّ حقيقةً بالضرورة.</p></div>
+  </section>
+
+  <section class="slide" data-phase="الأساسيات — كيف ينتج؟" data-time="٢٥ د">
+    <div class="eyebrow">ثالثاً: كيف يخرج النتيجة؟</div>
+    <h2>سؤالك يوجّه إجابته</h2>
+    <ul class="points">
+      <li><span class="ic">◆</span><div>كلامك (الأمر) هو <b>نقطة الانطلاق</b> — منه يقرّر اتجاه الإجابة كلها.</div></li>
+      <li><span class="ic">◆</span><div>طلب غامض ← إجابة عامة. طلب واضح ← إجابة دقيقة مفيدة.</div></li>
+    </ul>
+    <div class="analogy"><span class="tag">تشبيه تربوي</span><p>مثل تكليف طالب بمهمة: «اكتب موضوعاً» تعطي شيئاً عاماً. «اكتب موضوعاً من ١٠ أسطر عن النظافة للصف الرابع بأسلوب مشوّق» تعطي ما تريد بالضبط. <b>التوجيه الواضح يصنع الفرق.</b></p></div>
+  </section>
+
+  <section class="slide" data-phase="الأساسيات — لماذا يخطئ؟" data-time="٢٥ د">
+    <div class="eyebrow">رابعاً: لماذا يُخطئ أحياناً؟</div>
+    <h2>«الهلوسة»: يخمّن الأرجح لا الأصحّ</h2>
+    <ul class="points">
+      <li><span class="ic">!</span><div>لأنه يتوقّع الأرجح، قد <b>يخترع معلومة تبدو صحيحة وهي خطأ</b> — اسم مرجع، تاريخ، إحصائية.</div></li>
+      <li><span class="ic">✓</span><div>القاعدة: <b>تحقّق دائماً من أي معلومة مهمة</b> قبل اعتمادها، خصوصاً الأرقام والمصادر.</div></li>
+    </ul>
+    <div class="analogy"><span class="tag">تشبيه تربوي</span><p>مثل طالب واثق يجيب حتى عمّا لا يعرفه تماماً — إجابته منمّقة ومقنعة لكنها قد تكون غير دقيقة. <b>دورك كموجّه: المراجعة قبل الاعتماد.</b></p></div>
+  </section>
+
+  <section class="slide" data-phase="الأساسيات — قدراته" data-time="٢٥ د">
+    <div class="eyebrow">خلاصة: متى نثق ومتى نحذر؟</div>
+    <h2>ماذا يجيد؟ وأين نحذر؟</h2>
+    <div class="compare">
+      <div class="col strong"><div class="h">✓ يجيد جداً</div>
+        <div class="r"><b>الصياغة والكتابة:</b> خطط، مراسلات، تبسيط.<br><b>التلخيص:</b> اختصار تقرير طويل.<br><b>توليد الأفكار:</b> أنشطة، أسئلة، عناوين.<br><b>إعادة الصياغة:</b> تغيير الأسلوب والنبرة.</div>
+      </div>
+      <div class="col weak"><div class="h">! نحذر هنا</div>
+        <div class="r"><b>الأرقام والإحصاءات الدقيقة:</b> قد يخطئ.<br><b>المراجع والمصادر:</b> قد يخترعها.<br><b>الأحداث المحلية الحديثة:</b> معرفته محدودة.<br><b>القرارات الحسّاسة:</b> مساعد لا بديل عن حكمك.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide divider" data-phase="مدخل هندسة الأوامر" data-time="">
+    <div class="num">✦</div>
+    <div class="eyebrow"><span></span>الجزء الثاني · المحور الرئيسي</div>
+    <h1>فنّ مخاطبة الأداة</h1>
+    <p class="big-sub">المهارة التي تصنع الفرق بين نتيجة عادية ونتيجة احترافية. إن أتقنتها، أتقنت كل شيء بعدها.</p>
+  </section>
+
+  <section class="slide" data-phase="هندسة الأوامر — لماذا؟" data-time="">
+    <div class="eyebrow">لماذا الطريقة التي نطلب بها مهمة؟</div>
+    <h2>الأداة ذكية بقدر وضوح طلبك</h2>
+    <div class="analogy"><span class="tag">تشبيه تربوي</span><p>تخيّل أنك تكلّف <b>معلّماً جديداً بارعاً</b> لكنه لا يعرف مدرستك. «جهّز نشاطاً» سيحتار. «جهّز نشاطاً جماعياً مدته ١٥ دقيقة لدرس الكسور للصف الرابع يراعي الفروق الفردية» سينجزه ببراعة. <b>الأداة مثله تماماً: كلما وجّهت أدقّ، أبدعت أكثر.</b></p></div>
+    <p class="big-sub" style="margin-top:18px">هندسة الأوامر = فنّ توجيه هذا المساعد البارع ليعطيك ما تريد بالضبط.</p>
+  </section>
+
+  <section class="slide" data-phase="هندسة الأوامر — المكوّنات" data-time="">
+    <div class="eyebrow">تشريح الأمر الجيد</div>
+    <h2>أربعة أركان لأمر ناجح</h2>
+    <div class="formula">
+      <span class="fc">مَن تخاطب</span><span class="plus">+</span>
+      <span class="fc">ماذا تريد</span><span class="plus">+</span>
+      <span class="fc">لمن وفي أي سياق</span><span class="plus">+</span>
+      <span class="fc">كيف تريد الشكل</span>
+    </div>
+    <ul class="points" style="margin-top:24px">
+      <li><span class="ic">١</span><div><b>الدور:</b> «أنت خبير في التخطيط التربوي…»</div></li>
+      <li><span class="ic">٢</span><div><b>المهمة:</b> «اكتب خطة درس عن دورة الماء…»</div></li>
+      <li><span class="ic">٣</span><div><b>السياق:</b> «لطلاب الصف الخامس، مدتها ٤٥ دقيقة…»</div></li>
+      <li><span class="ic">٤</span><div><b>الشكل:</b> «رتّبها في جدول يشمل الأهداف والأنشطة والتقويم».</div></li>
+    </ul>
+  </section>
+
+  <section class="slide" data-phase="هندسة الأوامر — مقارنة ١" data-time="">
+    <div class="eyebrow">شاهد الفرق · مثال ١</div>
+    <h2>تبسيط درس لطلابك</h2>
+    <div class="compare">
+      <div class="col weak"><div class="h">✗ أمر ضعيف</div>
+        <div class="q">اشرح الكسور.</div>
+        <div class="r"><b>النتيجة:</b> شرح عام طويل قد لا يناسب مستوى طلابك ولا طريقتك.</div>
+      </div>
+      <div class="col strong"><div class="h">✓ أمر محترف</div>
+        <div class="q">اشرح مفهوم الكسور لطلاب الصف الرابع بلغة بسيطة، مستخدماً مثالاً من الحياة اليومية (تقسيم بيتزا)، في ٥ أسطر فقط.</div>
+        <div class="r"><b>النتيجة:</b> شرح مبسّط بمثال ملموس وطول مناسب — جاهز للصف.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-phase="هندسة الأوامر — مقارنة ٢" data-time="">
+    <div class="eyebrow">شاهد الفرق · مثال ٢</div>
+    <h2>تغذية راجعة لمعلّم</h2>
+    <div class="compare">
+      <div class="col weak"><div class="h">✗ أمر ضعيف</div>
+        <div class="q">اكتب ملاحظات عن أداء المعلّم.</div>
+        <div class="r"><b>النتيجة:</b> عبارات عامة لا تصلح لتقرير حقيقي.</div>
+      </div>
+      <div class="col strong"><div class="h">✓ أمر محترف</div>
+        <div class="q">أنت موجّه تربوي. صُغ تغذية راجعة بنّاءة لمعلّم أظهر تمكّناً من المادة لكنه يحتاج تحسين إدارة وقت الحصة. اجعلها في ٣ نقاط إيجابية و٢ للتطوير، بنبرة محفّزة.</div>
+        <div class="r"><b>النتيجة:</b> تغذية راجعة متوازنة ومهنية جاهزة للاستخدام.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-phase="هندسة الأوامر — التطوير" data-time="">
+    <div class="eyebrow">سرّ مهم</div>
+    <h2>لا تكتفِ بأول إجابة — حاوِره</h2>
+    <ul class="points">
+      <li><span class="ic">◆</span><div>الإجابة الأولى مسوّدة. <b>طوّرها بالحوار</b> كأنك تراجع عمل زميل.</div></li>
+      <li><span class="ic">◆</span><div>«اجعله أقصر» · «بسّط اللغة» · «أضف مثالاً» · «اجعل النبرة أكثر رسمية».</div></li>
+      <li><span class="ic">◆</span><div>كل تعديل يقرّبك من النتيجة المثالية — دون أن تبدأ من جديد.</div></li>
+    </ul>
+    <div class="pill ok">✦ التطوير التدريجي = الفرق بين مستخدم عادي ومستخدم محترف</div>
+  </section>
+
+  <section class="slide center-wrap" data-phase="فتح ChatGPT" data-time="">
+    <div class="eyebrow">لنبدأ العمل على هواتفكم</div>
+    <h2>افتحوا ChatGPT الآن</h2>
+    <ul class="points">
+      <li><span class="ic">١</span><div>افتحوا المتصفح واكتبوا: <b>chatgpt.com</b> — أو حمّلوا تطبيق ChatGPT.</div></li>
+      <li><span class="ic">٢</span><div>لا تريد التسجيل؟ اضغط <b>«Stay logged out»</b> وابدأ مباشرة.</div></li>
+      <li><span class="ic">٣</span><div>ثلاثة أشياء فقط: خانة الكتابة، زر الإرسال، والمحادثة في الوسط.</div></li>
+    </ul>
+  </section>
+
+  <section class="slide center-wrap" data-phase="فتح ChatGPT" data-time="">
+    <div class="eyebrow">أول أمر — نكتبه معاً</div>
+    <h2>جرّبوا هذا الآن</h2>
+    <div class="promptbox"><div class="pl">اكتب هذا في ChatGPT</div><p>أنت خبير في الصياغة الرسمية. اكتب رسالة شكر قصيرة ومؤثّرة لمعلّم مجتهد، بأسلوب رسمي ودافئ، في ثلاثة أسطر.</p></div>
+    <p class="big-sub" style="margin-top:18px">لاحظوا: استخدمنا «الدور + المهمة + الشكل» — مثلما تعلّمنا قبل قليل.</p>
+  </section>
+
+  <section class="slide divider" data-phase="زاوية الأمان" data-time="٢٠ د">
+    <div class="num">!</div>
+    <div class="eyebrow"><span></span>قاعدة لا نتنازل عنها</div>
+    <h1>زاوية الأمان</h1>
+    <p class="big-sub">قبل أن ننتج أي شيء — كيف نحمي بيانات طلابنا ومعلمينا.</p>
+  </section>
+
+  <section class="slide" data-phase="زاوية الأمان" data-time="٢٠ د">
+    <div class="eyebrow">القاعدة الذهبية</div>
+    <div class="rule-banner"><div class="lbl">تذكّر دائماً</div><p>لا نرفع أبداً بيانات شخصية حقيقية — أسماء طلبة، درجات، أرقام هوية — على أي أداة.</p></div>
+    <ul class="points" style="margin-top:22px">
+      <li><span class="ic">؟</span><div><b>لماذا؟</b> هذه أدوات شركات أجنبية وقد تُراجَع المحادثات. الخصوصية مسؤولية مهنية وقانونية.</div></li>
+      <li><span class="ic">✓</span><div><b>الحل:</b> نستبدل الأسماء برموز — «الطالب أ» — أو نتحدّث بصيغة عامة.</div></li>
+    </ul>
+  </section>
+
+  <section class="slide center-wrap" data-phase="زاوية الأمان — تطبيق" data-time="٢٠ د">
+    <div class="eyebrow">تطبيق سريع معاً</div>
+    <h2>كيف «ننظّف» هذا النص قبل استخدامه؟</h2>
+    <div class="compare">
+      <div class="col weak"><div class="h">✗ لا نكتب هكذا</div><div class="q">الطالب أحمد محمد (هوية ٤٠٢...) حصل على ٤٥/١٠٠ ويعاني صعوبة في القراءة.</div></div>
+      <div class="col strong"><div class="h">✓ بل هكذا</div><div class="q">طالب في الصف الرابع حصل على درجة منخفضة ويواجه صعوبة في القراءة — اقترح خطة دعم.</div></div>
+    </div>
+    <div class="pill warn">★ نحذف الاسم والهوية والدرجة الدقيقة — ونبقي ما يلزم للمساعدة فقط</div>
+  </section>
+
+  <section class="slide divider" data-phase="ورشة الإنتاج" data-time="٩٥ د">
+    <div class="num">✦</div>
+    <div class="eyebrow"><span></span>قلب اللقاء</div>
+    <h1>ورشة الإنتاج</h1>
+    <p class="big-sub">ثلاث محطات — في كل واحدة تنتج شيئاً حقيقياً من عملك، وتطبّق ما تعلّمته.</p>
+  </section>
+
+  <section class="slide" data-phase="ورشة — المحطة ١" data-time="٢٥ د">
+    <div class="eyebrow">المحطة الأولى · ٢٥ دقيقة</div>
+    <h2>خطة درس أو نشاط تعليمي</h2>
+    <div class="promptbox"><div class="pl">برومبت نموذجي — جرّبه ثم عدّله لموضوعك</div><p>أنت خبير في التخطيط التربوي. اكتب خطة درس لموضوع «دورة الماء في الطبيعة» للصف الخامس، مدتها ٤٥ دقيقة. تشمل: الأهداف، التمهيد، الأنشطة خطوة بخطوة، الوسائل، وأسئلة تقويم. رتّبها في جدول.</p></div>
+    <p class="big-sub" style="margin-top:14px">طوّر بالحوار: «اجعل الأنشطة أكثر تفاعلاً» · «بسّط اللغة».</p>
+  </section>
+
+  <section class="slide" data-phase="ورشة — المحطة ٢" data-time="٢٠ د">
+    <div class="eyebrow">المحطة الثانية · ٢٠ دقيقة</div>
+    <h2>مراسلة أو تعميم إداري</h2>
+    <div class="promptbox"><div class="pl">برومبت نموذجي</div><p>اكتب تعميماً رسمياً لمعلمي المدرسة يدعوهم لورشة تطوير مهني يوم الأربعاء القادم الساعة العاشرة صباحاً في قاعة المدرسة. اجعله رسمياً ومحفّزاً، واختمه بشكر على تعاونهم.</p></div>
+    <p class="big-sub" style="margin-top:14px">طوّر بالحوار: «اجعله أقصر» · «حوّله لصيغة أكثر ودّاً».</p>
+  </section>
+
+  <section class="slide" data-phase="ورشة — المحطة ٣" data-time="٣٥ د">
+    <div class="eyebrow">المحطة الثالثة · ٣٥ دقيقة</div>
+    <h2>أسئلة / اختبار تقويمي</h2>
+    <div class="promptbox"><div class="pl">برومبت نموذجي</div><p>أنت معلّم خبير في إعداد الاختبارات. صمّم اختباراً قصيراً على درس «الكسور» للصف الرابع: ٥ أسئلة اختيار من متعدد، ٣ صح وخطأ، وسؤالين مقاليين. اجعلها متدرّجة الصعوبة، وأرفق نموذج الإجابة.</p></div>
+    <p class="big-sub" style="margin-top:14px">طوّر بالحوار: «أضف سؤالاً يقيس مهارات التفكير العليا» · «نسّقه للطباعة».</p>
+  </section>
+
+  <section class="slide center-wrap" data-phase="الإغلاق" data-time="١٠ د">
+    <div class="eyebrow">قبل أن نختم</div>
+    <h2>خلاصة اليوم في ٣ جمل</h2>
+    <ul class="points">
+      <li><span class="ic">١</span><div>الأداة <b>مساعد يتوقّع</b> — لا مصدر حقيقة معصوم، نتحقّق دائماً.</div></li>
+      <li><span class="ic">٢</span><div>نحمي <b>بيانات طلابنا</b> ولا نرفعها أبداً.</div></li>
+      <li><span class="ic">٣</span><div><b>وضوح الطلب</b> وحُسن الحوار = جودة النتيجة.</div></li>
+    </ul>
+    <div class="pill ok">✦ احفظوا مخرجاتكم الثلاثة الآن (نسخ أو لقطة شاشة)</div>
+  </section>
+
+  <section class="slide divider" data-phase="ختام" data-time="">
+    <div class="num">»</div>
+    <div class="eyebrow"><span></span>في اللقاء القادم</div>
+    <h1>نتعمّق ونُبدع أكثر</h1>
+    <p class="big-sub">نُتقن أسرار صياغة الأوامر بعمق، وننتقل إلى توليد الصور التعليمية ببرومبت احترافي.</p>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" title="السابق">›</button>
+  <button id="next" title="التالي">‹</button>
+</div>
+
+<div class="guidebar">
+  <div class="phase" id="g-phase">افتتاح</div>
+  <div class="mid">
+    <span class="time-chip" id="g-time">—</span>
+    <span class="counter"><span id="g-cur">1</span> / <span id="g-total">25</span></span>
+  </div>
+  <div class="hint">↔ الأسهم للتنقّل · F لملء الشاشة</div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const gPhase=document.getElementById('g-phase'),gTime=document.getElementById('g-time'),
+        gCur=document.getElementById('g-cur'),gTotal=document.getElementById('g-total'),
+        progress=document.getElementById('progress');
+  gTotal.textContent = slides.length;
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,idx)=>s.classList.toggle('active',idx===i));
+    const s=slides[i];
+    gPhase.textContent=s.dataset.phase||'';
+    const t=s.dataset.time;
+    gTime.textContent=(t&&t!=='—'&&t!=='')?t:'—';
+    gCur.textContent=i+1;
+    progress.style.width=((i+1)/slides.length*100)+'%';
+    s.scrollTop=0;
+  }
+  document.getElementById('next').onclick=()=>show(i+1);
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown')show(i+1);
+    else if(e.key==='ArrowRight'||e.key==='PageUp')show(i-1);
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+    else if(e.key.toLowerCase()==='f'){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}
+  });
+  show(0);
+</script>
+</body>
+</html>
